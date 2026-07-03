@@ -1,0 +1,17 @@
+[Unit]
+Description=TeslaMate WSS Proxy
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User=pi
+# Environment=WSS_UPSTREAM_URL=wss://streaming.myteslamate.com/streaming/
+ExecStart=/usr/bin/python3 /opt/teslamate-fleet-proxy/wss_proxy.py
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/wss_proxy.log
+StandardError=append:/var/log/wss_proxy.log
+
+[Install]
+WantedBy=multi-user.target

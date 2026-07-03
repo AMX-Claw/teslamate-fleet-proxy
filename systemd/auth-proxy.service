@@ -1,0 +1,16 @@
+[Unit]
+Description=TeslaMate Auth Proxy
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+Environment=TESLA_CLIENT_ID=CHANGE-ME
+ExecStart=/usr/bin/python3 /opt/teslamate-fleet-proxy/auth_proxy.py
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/auth_proxy.log
+StandardError=append:/var/log/auth_proxy.log
+
+[Install]
+WantedBy=multi-user.target
