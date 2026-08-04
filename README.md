@@ -105,6 +105,16 @@ inject and TeslaMate will run all day on stale tokens:
 - Not battle-tested beyond a one-car home setup. Read the ~300 lines of
   code before you trust it; that's the whole point of it being small.
 
+## Mac logbook jobs
+
+The Google Sheet trip sync and monthly Business/Personal summary run without
+OpenClaw or an AI agent. The recoverable monthly LaunchAgent template is at
+`launchd/com.ark.teslamate-monthly-summary.plist`; install it to
+`~/Library/LaunchAgents/`, then bootstrap it in the current GUI domain. It runs
+on the first day of each month at 02:15 and calls
+`workspace-main/scripts/teslamate_monthly_summary.py`, which first runs the
+normal trip sync and then idempotently updates the previous month's row.
+
 ## License
 
 MIT
