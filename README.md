@@ -105,6 +105,26 @@ inject and TeslaMate will run all day on stale tokens:
 - Not battle-tested beyond a one-car home setup. Read the ~300 lines of
   code before you trust it; that's the whole point of it being small.
 
+## Two failure modes worth knowing about
+
+Both of these cost us days of missing trips before we found them.
+
+**A "Running" container is not a living TeslaMate.** If you start/stop the
+container on a trigger, check the web port, not just `docker inspect
+.State.Running`. When the host disk filled up, TeslaMate died *inside* a
+container Docker still reported as Running — so the trigger script logged
+"already running, nothing to do" on every trip for a full day and never
+restarted it. Probe `http://127.0.0.1:4000`, retry a couple of times so a merely
+slow container isn't killed mid-drive, and treat a non-200 as dead.
+
+**Watch the container logs, not just the database.** The disk that filled up was
+not TeslaMate's: an unrelated container on the same host had grown a 12 GB
+`*-json.log` (a chatty integration retrying forever). Docker does not rotate
+json-file logs by default. Either set `max-size`/`max-file` in
+`/etc/docker/daemon.json` (needs a dockerd restart — every container bounces) or
+run an hourly `truncate -s 0` over any `*-json.log` above a few hundred MB,
+which needs no restart at all.
+
 ## Mac logbook jobs
 
 The Google Sheet trip sync and monthly Business/Personal summary run without
@@ -114,6 +134,14 @@ OpenClaw or an AI agent. The recoverable monthly LaunchAgent template is at
 on the first day of each month at 02:15 and calls
 `workspace-main/scripts/teslamate_monthly_summary.py`, which first runs the
 normal trip sync and then idempotently updates the previous month's row.
+
+The trip sync refuses to fold unrecorded kilometres into a trip: if the odometer
+jumps more than 0.5 km between one drive's end and the next drive's start, that
+gap is written to a local ledger (`logs/teslamate-gaps.json`) and pushed to
+Telegram, and the sync carries on with the following drives. It used to raise
+instead — one 22.7 km gap froze the sheet for five days while the traceback sat
+in a log file nobody was reading. Run it with `--dry-run` to see what it would
+append without touching the sheet or the cursor.
 
 ## License
 
